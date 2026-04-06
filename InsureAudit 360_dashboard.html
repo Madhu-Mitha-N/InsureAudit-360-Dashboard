@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InsureAudit 360 — United India Insurance IT Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #080d1a;
+  --surface: #0d1527;
+  --surface2: #111e38;
+  --border: #1a2d52;
+  --accent: #2f7fff;
+  --accent2: #00d4aa;
+  --accent3: #ff6b35;
+  --accent4: #f7c948;
+  --text: #e8eef8;
+  --muted: #6b82a8;
+  --danger: #ff4560;
+  --warning: #f7c948;
+  --success: #00d4aa;
+  --low: #00d4aa;
+  --medium: #f7c948;
+  --high: #ff6b35;
+  --critical: #ff4560;
+  --sidebar-w: 240px;
+  --header-h: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(47,127,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,127,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.org-badge {
+  margin: 12px 16px;
+  background: linear-gradient(135deg, rgba(47,127,255,0.12), rgba(0,212,170,0.06));
+  border: 1px solid rgba(47,127,255,0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.org-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent2);
+  letter-spacing: 0.5px;
+}
+
+.org-type {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+}
+
+.nav {
+  flex: 1;
+  padding: 12px 0;
+  overflow-y: auto;
+}
+
+.nav-section {
+  padding: 8px 16px 4px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+  margin: 1px 0;
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: rgba(47,127,255,0.06);
+  border-left-color: rgba(47,127,255,0.3);
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(47,127,255,0.1);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  background: rgba(255,69,96,0.2);
+  color: var(--danger);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: 'DM Mono', monospace;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.audit-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 8px var(--accent2);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* HEADER */
+.header {
+  position: fixed;
+  top: 0; left: var(--sidebar-w); right: 0;
+  height: var(--header-h);
+  background: rgba(8,13,26,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 20px;
+  z-index: 99;
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.header-meta {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #4a8fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(47,127,255,0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  background: rgba(47,127,255,0.08);
+}
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  padding-top: var(--header-h);
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* PAGE (each section) */
+.page { display: none; padding: 28px; }
+.page.active { display: block; }
+
+/* WELCOME BANNER */
+.welcome-banner {
+  background: linear-gradient(135deg, #0d1f3c 0%, #0a1a30 50%, #0d2040 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(47,127,255,0.15) 0%, transparent 70%);
+}
+
+.welcome-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: 100px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(0,212,170,0.1) 0%, transparent 70%);
+}
+
+.welcome-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.welcome-title span { color: var(--accent); }
+
+.welcome-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.banner-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* KPI GRID */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.kpi-card { cursor:pointer; }
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.kpi-card.blue::before { background: linear-gradient(90deg, var(--accent), transparent); }
+.kpi-card.green::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+.kpi-card.orange::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+.kpi-card.yellow::before { background: linear-gradient(90deg, var(--accent4), transparent); }
+.kpi-card.red::before { background: linear-gradient(90deg, var(--danger), transparent); }
+
+.kpi-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.kpi-card.blue .kpi-value { color: var(--accent); }
+.kpi-card.green .kpi-value { color: var(--accent2); }
+.kpi-card.orange .kpi-value { color: var(--accent3); }
+.kpi-card.yellow .kpi-value { color: var(--accent4); }
+.kpi-card.red .kpi-value { color: var(--danger); }
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.kpi-icon {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 24px;
+  opacity: 0.2;
+}
+
+/* CHARTS GRID */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.chart-card.wide { grid-column: span 2; }
+.chart-card.full { grid-column: span 3; }
+
+.chart-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.chart-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  font-family: 'DM Mono', monospace;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 220px;
+}
+
+.chart-wrap.sm { height: 180px; }
+.chart-wrap.lg { height: 280px; }
+
+/* TABLES */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.table-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 10px 20px;
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 12px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(26,45,82,0.5);
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(47,127,255,0.03); }
+
+/* RISK BADGE */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'DM Mono', monospace;
+}
+
+.risk-critical { background: rgba(255,69,96,0.15); color: var(--critical); }
+.risk-high { background: rgba(255,107,53,0.15); color: var(--high); }
+.risk-medium { background: rgba(247,201,72,0.15); color: var(--medium); }
+.risk-low { background: rgba(0,212,170,0.15); color: var(--low); }
+
+/* STATUS BADGE */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-pass { background: rgba(0,212,170,0.12); color: var(--success); }
+.status-fail { background: rgba(255,69,96,0.12); color: var(--danger); }
+.status-partial { background: rgba(247,201,72,0.12); color: var(--warning); }
+.status-pending { background: rgba(107,130,168,0.12); color: var(--muted); }
+
+/* SCORE GAUGE */
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.gauge-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+.gauge-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  text-align: center;
+}
+
+/* FINDING CARDS */
+.findings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.finding-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  border-left: 3px solid;
+  transition: transform 0.2s;
+}
+
+.finding-card:hover { transform: translateX(3px); }
+.finding-card.critical { border-left-color: var(--critical); }
+.finding-card.high { border-left-color: var(--high); }
+.finding-card.medium { border-left-color: var(--medium); }
+.finding-card.low { border-left-color: var(--low); }
+
+.finding-id {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.finding-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.finding-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.finding-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.finding-dept {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  background: var(--surface2);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* PROGRESS BAR */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.progress-label {
+  font-size: 12px;
+  min-width: 180px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+.progress-pct {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  min-width: 35px;
+  text-align: right;
+}
+
+/* TIMELINE */
+.timeline { padding: 4px 0; }
+
+.tl-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(26,45,82,0.5);
+  align-items: flex-start;
+}
+
+.tl-item:last-child { border-bottom: none; }
+
+.tl-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.tl-content { flex: 1; }
+
+.tl-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+
+.tl-time {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+}
+
+/* COMPLIANCE DOMAINS */
+.domains-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.domain-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.domain-name {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.domain-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+/* SECTION TITLE */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  width: 480px;
+  max-width: 90vw;
+}
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace;
+}
+
+input, select, textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+
+select option { background: var(--surface2); }
+
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+  width: fit-content;
+}
+
+.tab {
+  padding: 7px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Checklist */
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.checklist-item:hover { border-color: var(--border); }
+.checklist-item.checked { border-color: rgba(0,212,170,0.3); }
+
+.check-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.check-icon.done { background: rgba(0,212,170,0.2); color: var(--success); }
+.check-icon.todo { background: var(--surface); border: 1px solid var(--border); color: transparent; }
+
+.check-category {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* Severity meter */
+.severity-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sev-card {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.sev-count {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.sev-label {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page.active { animation: fadeIn 0.35s ease; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">🛡 InsureAudit 360</div>
+    <div class="logo-sub">IT AUDIT & COMPLIANCE PLATFORM · v2.0</div>
+  </div>
+
+  <div class="org-badge">
+    <div class="org-name">🏢 United India Insurance</div>
+    <div class="org-type">Bike Insurance Division — Audit 2025-26</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Core</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">⊞</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('audit');showToast('Opening audit checklist...','info')">
+      <span class="nav-icon">🔍</span> Start Audit
+    </div>
+    <div class="nav-item" onclick="navigate('findings');showToast('Loading audit findings...','info')">
+      <span class="nav-icon">⚠</span> Findings
+      <span class="nav-badge">12</span>
+    </div>
+
+    <div class="nav-section">Governance</div>
+    <div class="nav-item" onclick="navigate('compliance');showToast('Loading compliance status...','info')">
+      <span class="nav-icon">✓</span> Compliance
+    </div>
+    <div class="nav-item" onclick="navigate('risk');showToast('Loading risk register...','info')">
+      <span class="nav-icon">◎</span> Risk Register
+    </div>
+    <div class="nav-item" onclick="navigate('regulations')">
+      <span class="nav-icon">⚖</span> Regulations
+    </div>
+
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item" onclick="navigate('analytics')">
+      <span class="nav-icon">📈</span> Analytics
+    </div>
+    <div class="nav-item" onclick="navigate('reports')">
+      <span class="nav-icon">📋</span> Reports
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="audit-status">
+      <div class="status-dot"></div>
+      <div>
+        <div style="font-size:12px;font-weight:600;">Audit In Progress</div>
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;">FY 2025–26 | Q4</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="page-title" id="pageTitle">IT Audit Dashboard</div>
+  <div class="header-meta" id="headerMeta">United India Insurance Pvt. Ltd. — Bike Division</div>
+  <button class="btn btn-outline" onclick="openModal()">+ New Finding</button>
+  <button class="btn btn-primary">⬇ Export Report</button>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="page active" id="page-dashboard">
+
+    <div class="welcome-banner">
+      <div class="welcome-title">Welcome to <span>InsureAudit 360</span></div>
+      <div class="welcome-sub">IT Audit & Compliance Platform — United India Insurance Pvt. Ltd. | Bike Insurance Division</div>
+      <div class="banner-actions">
+        <button class="btn btn-primary" onclick="navigate('audit');showToast('Opening audit checklist...','info')">🔍 Start New Audit</button>
+        <button class="btn btn-outline" onclick="navigate('reports')">📋 View Reports</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-icon">📁</div>
+        <div class="kpi-label">Total Audits</div>
+        <div class="kpi-value">8</div>
+        <div class="kpi-sub">3 active, 5 completed</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-label">Risk Score</div>
+        <div class="kpi-value">62/100</div>
+        <div class="kpi-sub">↑ 8 pts from last audit</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-icon">⚠</div>
+        <div class="kpi-label">Risk Level</div>
+        <div class="kpi-value" style="font-size:20px;padding-top:6px;">Medium-High</div>
+        <div class="kpi-sub">12 open findings</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">✓</div>
+        <div class="kpi-label">Compliance %</div>
+        <div class="kpi-value">68%</div>
+        <div class="kpi-sub">IRDAI, ISO 27001</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-icon">🔴</div>
+        <div class="kpi-label">Critical Issues</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">Require immediate action</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Risk Distribution</div>
+        <div class="chart-sub">By severity level</div>
+        <div class="chart-wrap sm">
+          <canvas id="riskPieChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <div class="chart-title">Audit Score Trend</div>
+        <div class="chart-sub">Rolling 6-month compliance score</div>
+        <div class="chart-wrap">
+          <canvas id="scoreTrendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card full">
+        <div class="chart-title">Audit Activity by Department</div>
+        <div class="chart-sub">Findings count per IT domain — United India Insurance Bike Division</div>
+        <div class="chart-wrap">
+          <canvas id="deptBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div class="chart-card">
+        <div class="chart-title">Recent Audits</div>
+        <div class="chart-sub" style="margin-bottom:8px;">Latest audit activities</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--danger)"></div>
+            <div class="tl-content">
+              <div class="tl-title">Network Infrastructure Audit</div>
+              <div class="tl-time">Apr 2, 2025 — IT Dept • <span class="risk-badge risk-critical">Critical</span></div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--warning)"></div>
+            <div class="tl-content">
+              <div class="tl-title">Claims Processing System Review</div>
+              <div class="tl-time">Mar 28, 2025 — Operations • <span class="risk-badge risk-high">High</span></div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--warning)"></div>
+            <div class="tl-content">
+              <div class="tl-title">Customer Data Privacy Audit</div>
+              <div class="tl-time">Mar 20, 2025 — Data Mgmt • <span class="risk-badge risk-medium">Medium</span></div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--success)"></div>
+            <div class="tl-content">
+              <div class="tl-title">Disaster Recovery Drill</div>
+              <div class="tl-time">Mar 15, 2025 — Infrastructure • <span class="risk-badge risk-low">Low</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Quick Security Tips</div>
+        <div class="chart-sub" style="margin-bottom:12px;">Recommendations for United India Insurance</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 14px;background:rgba(255,69,96,0.08);border-radius:8px;border-left:3px solid var(--danger);">
+            <div style="font-size:12px;font-weight:600;margin-bottom:3px;cursor:pointer;" onclick="showToast('Password policy guide loaded!','info')">🔑 Password Policy</div>
+            <div style="font-size:11px;color:var(--muted);">Enforce min 12-char complex passwords for all claim processing staff</div>
+          </div>
+          <div style="padding:10px 14px;background:rgba(247,201,72,0.08);border-radius:8px;border-left:3px solid var(--warning);">
+            <div style="font-size:12px;font-weight:600;margin-bottom:3px;">🔐 Two-Factor Authentication</div>
+            <div style="font-size:11px;color:var(--muted);">Enable 2FA on PolicyAdmin and CMS portals immediately</div>
+          </div>
+          <div style="padding:10px 14px;background:rgba(47,127,255,0.08);border-radius:8px;border-left:3px solid var(--accent);">
+            <div style="font-size:12px;font-weight:600;margin-bottom:3px;">📦 Data Backup</div>
+            <div style="font-size:11px;color:var(--muted);">Policyholders & claims data backups must run daily with offsite copy</div>
+          </div>
+          <div style="padding:10px 14px;background:rgba(0,212,170,0.08);border-radius:8px;border-left:3px solid var(--success);">
+            <div style="font-size:12px;font-weight:600;margin-bottom:3px;">🛡 Firewall Rules</div>
+            <div style="font-size:11px;color:var(--muted);">Review and tighten firewall ACLs — 22 unused rules found</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== START AUDIT ===== -->
+  <section class="page" id="page-audit">
+    <div class="section-title">IT Audit Checklist — United India Insurance Bike Division</div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+      <div class="kpi-card blue"><div class="kpi-label">Total Checks</div><div class="kpi-value">42</div></div>
+      <div class="kpi-card green"><div class="kpi-label">Completed</div><div class="kpi-value" id="doneCount">28</div></div>
+      <div class="kpi-card red"><div class="kpi-label">Pending</div><div class="kpi-value" id="pendingCount">14</div></div>
+      <div class="kpi-card yellow"><div class="kpi-label">Progress</div><div class="kpi-value" id="progressPct">67%</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="filterChecklist('all',this)">All (42)</div>
+      <div class="tab" onclick="filterChecklist('network',this)">Network</div>
+      <div class="tab" onclick="filterChecklist('data',this)">Data & Privacy</div>
+      <div class="tab" onclick="filterChecklist('access',this)">Access Control</div>
+      <div class="tab" onclick="filterChecklist('application',this)">Applications</div>
+      <div class="tab" onclick="filterChecklist('physical',this)">Physical</div>
+    </div>
+
+    <div id="checklistContainer"></div>
+  </section>
+
+  <!-- ===== FINDINGS ===== -->
+  <section class="page" id="page-findings">
+    <div class="section-title">Audit Findings — 12 Open Issues</div>
+<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+  <button onclick="filterFindingsBySev('all')" style="padding:6px 14px;background:#1c3058;border:1px solid #243d6a;border-radius:20px;color:#94afd4;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s;" onmouseover="this.style.background='#243d6a'" onmouseout="this.style.background='#1c3058'">All (12)</button>
+  <button onclick="filterFindingsBySev('critical')" style="padding:6px 14px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:20px;color:#ef4444;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;">● Critical (3)</button>
+  <button onclick="filterFindingsBySev('high')" style="padding:6px 14px;background:rgba(255,112,67,0.12);border:1px solid rgba(255,112,67,0.3);border-radius:20px;color:#ff7043;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;">● High (4)</button>
+  <button onclick="filterFindingsBySev('medium')" style="padding:6px 14px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);border-radius:20px;color:#fbbf24;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;">● Medium (3)</button>
+  <button onclick="filterFindingsBySev('low')" style="padding:6px 14px;background:rgba(6,214,160,0.12);border:1px solid rgba(6,214,160,0.3);border-radius:20px;color:#06d6a0;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;">● Low (2)</button>
+</div>
+<div id="findings-container">
+
+    <div class="severity-grid">
+      <div class="sev-card">
+        <div class="sev-count" style="color:var(--critical)">3</div>
+        <div class="sev-label">Critical</div>
+      </div>
+      <div class="sev-card">
+        <div class="sev-count" style="color:var(--high)">4</div>
+        <div class="sev-label">High</div>
+      </div>
+      <div class="sev-card">
+        <div class="sev-count" style="color:var(--medium)">3</div>
+        <div class="sev-label">Medium</div>
+      </div>
+      <div class="sev-card">
+        <div class="sev-count" style="color:var(--low)">2</div>
+        <div class="sev-label">Low</div>
+      </div>
+    </div>
+
+    <div class="findings-grid">
+      <div class="finding-card critical" style="cursor:pointer;" onclick="showToast('🔴 Critical finding selected', 'danger')">
+        <div class="finding-id">FND-2025-001</div>
+        <div class="finding-title">Unencrypted Policyholder PII in Claims DB</div>
+        <div class="finding-desc">Customer Aadhaar, PAN, and vehicle details stored in plaintext in the claims management database. Violation of IRDAI Cybersecurity Guidelines 2023 and IT Act 2000.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-critical">● Critical</span>
+          <span class="finding-dept">Database / Claims</span>
+        </div>
+      </div>
+      <div class="finding-card critical" style="cursor:pointer;" onclick="showToast('🔴 Critical finding selected', 'danger')">
+        <div class="finding-id">FND-2025-002</div>
+        <div class="finding-title">No MFA on PolicyAdmin Portal</div>
+        <div class="finding-desc">PolicyAdmin and CMS portals accessible with single-factor authentication. 47 admin accounts at risk. Brute-force attempts detected in logs (March 2025).</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-critical">● Critical</span>
+          <span class="finding-dept">Access Control</span>
+        </div>
+      </div>
+      <div class="finding-card critical" style="cursor:pointer;" onclick="showToast('🔴 Critical finding selected', 'danger')">
+        <div class="finding-id">FND-2025-003</div>
+        <div class="finding-title">Outdated Firewall Firmware (3 yrs)</div>
+        <div class="finding-desc">Core perimeter firewall running firmware v6.2 (EOL since 2022). 14 known CVEs unpatched. Network segmentation between claims and billing not enforced.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-critical">● Critical</span>
+          <span class="finding-dept">Network / Infra</span>
+        </div>
+      </div>
+      <div class="finding-card high" style="cursor:pointer;" onclick="showToast('🟠 High severity finding selected', 'warning')">
+        <div class="finding-id">FND-2025-004</div>
+        <div class="finding-title">Privileged Access Without Review Cycle</div>
+        <div class="finding-desc">18 privileged accounts have not undergone access review in 18+ months. 3 accounts belong to ex-employees. No PAM solution in place.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-high">● High</span>
+          <span class="finding-dept">Identity & Access</span>
+        </div>
+      </div>
+      <div class="finding-card high" style="cursor:pointer;" onclick="showToast('🟠 High severity finding selected', 'warning')">
+        <div class="finding-id">FND-2025-005</div>
+        <div class="finding-title">Backup & DR Plan Not Tested in 14 Months</div>
+        <div class="finding-desc">Disaster Recovery plan exists but the last successful DR drill was 14 months ago. RTO of 4 hrs cannot be validated. Backup logs show 3 failures in Feb 2025.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-high">● High</span>
+          <span class="finding-dept">Business Continuity</span>
+        </div>
+      </div>
+      <div class="finding-card high" style="cursor:pointer;" onclick="showToast('🟠 High severity finding selected', 'warning')">
+        <div class="finding-id">FND-2025-006</div>
+        <div class="finding-title">No VAPT Conducted in FY 2024-25</div>
+        <div class="finding-desc">IRDAI mandates annual VAPT for insurance IT systems. No Vulnerability Assessment or Penetration Test performed in the current fiscal year.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-high">● High</span>
+          <span class="finding-dept">Security Testing</span>
+        </div>
+      </div>
+      <div class="finding-card high" style="cursor:pointer;" onclick="showToast('🟠 High severity finding selected', 'warning')">
+        <div class="finding-id">FND-2025-007</div>
+        <div class="finding-title">Third-Party API Without Security Agreement</div>
+        <div class="finding-desc">Bike Insurance aggregator API (Policybazaar integration) lacks a formal Data Processing Agreement (DPA). Customer vehicle and personal data shared without consent framework.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-high">● High</span>
+          <span class="finding-dept">Third-Party / Vendor</span>
+        </div>
+      </div>
+      <div class="finding-card medium" style="cursor:pointer;" onclick="showToast('🟡 Medium finding selected', 'info')">
+        <div class="finding-id">FND-2025-008</div>
+        <div class="finding-title">Weak Password Policy in Practice</div>
+        <div class="finding-desc">Policy mandates 8-char passwords, but audit reveals 34% of staff accounts use passwords below 10 chars. No automatic expiry enforced for last 6 months.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-medium">● Medium</span>
+          <span class="finding-dept">Access / HR</span>
+        </div>
+      </div>
+      <div class="finding-card medium" style="cursor:pointer;" onclick="showToast('🟡 Medium finding selected', 'info')">
+        <div class="finding-id">FND-2025-009</div>
+        <div class="finding-title">Audit Logs Retained for Only 30 Days</div>
+        <div class="finding-desc">IRDAI requires 3-year log retention. Current SIEM retains logs for only 30 days. Critical security events from Q3 FY24 cannot be reconstructed.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-medium">● Medium</span>
+          <span class="finding-dept">Monitoring / SIEM</span>
+        </div>
+      </div>
+      <div class="finding-card medium" style="cursor:pointer;" onclick="showToast('🟡 Medium finding selected', 'info')">
+        <div class="finding-id">FND-2025-010</div>
+        <div class="finding-title">No Data Classification Policy Implemented</div>
+        <div class="finding-desc">Documents shared via email without classification labels. Sensitive claim documents found in shared drives without access restrictions.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-medium">● Medium</span>
+          <span class="finding-dept">Data Governance</span>
+        </div>
+      </div>
+      <div class="finding-card low" style="cursor:pointer;" onclick="showToast('🟢 Low risk finding selected', 'success')">
+        <div class="finding-id">FND-2025-011</div>
+        <div class="finding-title">IT Security Awareness Training Lapsed</div>
+        <div class="finding-desc">Annual IT security training last conducted Feb 2024. 60% of claim staff have not completed the current year training module.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-low">● Low</span>
+          <span class="finding-dept">Training / HR</span>
+        </div>
+      </div>
+      <div class="finding-card low" style="cursor:pointer;" onclick="showToast('🟢 Low risk finding selected', 'success')">
+        <div class="finding-id">FND-2025-012</div>
+        <div class="finding-title">Physical Access Logs Not Maintained at Server Room</div>
+        <div class="finding-desc">Server room access log register is incomplete. No biometric logging for last 3 months. 6 unauthorized badge-swipe attempts not followed up.</div>
+        <div class="finding-meta">
+          <span class="risk-badge risk-low">● Low</span>
+          <span class="finding-dept">Physical Security</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMPLIANCE ===== -->
+  <section class="page" id="page-compliance">
+    <div class="section-title">Compliance Status — Regulatory Frameworks</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div class="chart-card">
+        <div class="gauge-wrap" style="margin:20px 0;">
+          <div class="gauge-score">68%</div>
+          <div class="gauge-label">Overall Compliance Score<br>United India Insurance IT Audit FY25</div>
+        </div>
+        <div class="chart-wrap sm">
+          <canvas id="complianceRadar"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Compliance by Domain</div>
+        <div class="chart-sub" style="margin-bottom:16px;">Framework adherence scores</div>
+        <div class="domains-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="domain-card">
+            <div class="domain-name">IRDAI Cyber Guidelines</div>
+            <div class="domain-score" style="color:var(--warning)">62%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:62%;background:var(--warning)"></div></div>
+          </div>
+          <div class="domain-card">
+            <div class="domain-name">ISO 27001:2022</div>
+            <div class="domain-score" style="color:var(--accent)">71%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:71%;background:var(--accent)"></div></div>
+          </div>
+          <div class="domain-card">
+            <div class="domain-name">DPDP Act 2023</div>
+            <div class="domain-score" style="color:var(--danger)">48%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:48%;background:var(--danger)"></div></div>
+          </div>
+          <div class="domain-card">
+            <div class="domain-name">IT Act 2000</div>
+            <div class="domain-score" style="color:var(--success)">80%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:80%;background:var(--success)"></div></div>
+          </div>
+          <div class="domain-card">
+            <div class="domain-name">NIST CSF 2.0</div>
+            <div class="domain-score" style="color:var(--accent3)">58%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:58%;background:var(--accent3)"></div></div>
+          </div>
+          <div class="domain-card">
+            <div class="domain-name">RBI Data Guidelines</div>
+            <div class="domain-score" style="color:var(--accent2)">75%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:75%;background:var(--accent2)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="chart-title">IRDAI Compliance Checklist</div>
+        <span class="risk-badge risk-medium">14 Non-Compliant</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Control ID</th>
+            <th>Control Description</th>
+            <th>Framework</th>
+            <th>Status</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">IRDAI-CG-01</td><td>Annual VAPT for critical IT systems</td><td>IRDAI Cybersecurity</td><td><span class="status-badge status-fail">✗ Non-Compliant</span></td><td style="color:var(--muted);font-size:11px">No VAPT in FY25</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">IRDAI-CG-02</td><td>Data encryption at rest and transit</td><td>IRDAI Cybersecurity</td><td><span class="status-badge status-fail">✗ Non-Compliant</span></td><td style="color:var(--muted);font-size:11px">Claims DB unencrypted</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">IRDAI-CG-03</td><td>CISO appointment and reporting</td><td>IRDAI Cybersecurity</td><td><span class="status-badge status-pass">✓ Compliant</span></td><td style="color:var(--muted);font-size:11px">CISO appointed Mar 24</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">IRDAI-CG-04</td><td>Incident Response Plan & drills</td><td>IRDAI Cybersecurity</td><td><span class="status-badge status-partial">⚠ Partial</span></td><td style="color:var(--muted);font-size:11px">Plan exists, no drill</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">ISO-A.9.1</td><td>Access control policy</td><td>ISO 27001</td><td><span class="status-badge status-partial">⚠ Partial</span></td><td style="color:var(--muted);font-size:11px">Policy outdated 2022</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">ISO-A.12.6</td><td>Technical vulnerability management</td><td>ISO 27001</td><td><span class="status-badge status-fail">✗ Non-Compliant</span></td><td style="color:var(--muted);font-size:11px">Patch mgmt gaps</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">DPDP-S.4</td><td>Consent mechanism for data processing</td><td>DPDP Act 2023</td><td><span class="status-badge status-fail">✗ Non-Compliant</span></td><td style="color:var(--muted);font-size:11px">No consent framework</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">DPDP-S.8</td><td>Data retention and deletion policy</td><td>DPDP Act 2023</td><td><span class="status-badge status-pass">✓ Compliant</span></td><td style="color:var(--muted);font-size:11px">Retention policy active</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">NIST-ID.AM</td><td>Asset Management — IT inventory</td><td>NIST CSF</td><td><span class="status-badge status-pass">✓ Compliant</span></td><td style="color:var(--muted);font-size:11px">CMDB maintained</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;font-size:11px">NIST-PR.AC</td><td>Identity management and MFA</td><td>NIST CSF</td><td><span class="status-badge status-fail">✗ Non-Compliant</span></td><td style="color:var(--muted);font-size:11px">MFA not enforced</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== RISK REGISTER ===== -->
+  <section class="page" id="page-risk">
+    <div class="section-title">Risk Register — United India Insurance IT Risks</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div class="chart-card">
+        <div class="chart-title">Risk Heat Map</div>
+        <div class="chart-sub">Likelihood × Impact matrix</div>
+        <div class="chart-wrap">
+          <canvas id="riskHeatmap"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Risk by Category</div>
+        <div class="chart-sub">Count of risks per IT domain</div>
+        <div class="chart-wrap">
+          <canvas id="riskCategoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="chart-title">Risk Register</div>
+        <button class="btn btn-primary" style="font-size:11px;padding:5px 12px;">+ Add Risk</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Risk ID</th>
+            <th>Risk Description</th>
+            <th>Category</th>
+            <th>Likelihood</th>
+            <th>Impact</th>
+            <th>Risk Score</th>
+            <th>Owner</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-001</td>
+            <td>Data breach — policyholder PII exposure</td>
+            <td>Data Security</td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td><span class="risk-badge risk-critical">Critical</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--danger)">25</td>
+            <td style="font-size:12px">IT Security Team</td>
+            <td><span class="status-badge status-fail">Open</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-002</td>
+            <td>Ransomware attack on claims processing</td>
+            <td>Cyber Threat</td>
+            <td><span class="risk-badge risk-medium">Medium</span></td>
+            <td><span class="risk-badge risk-critical">Critical</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--danger)">20</td>
+            <td style="font-size:12px">CISO</td>
+            <td><span class="status-badge status-partial">In Progress</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-003</td>
+            <td>Unauthorized API access via aggregators</td>
+            <td>Third-Party</td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--high)">16</td>
+            <td style="font-size:12px">IT Architecture</td>
+            <td><span class="status-badge status-fail">Open</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-004</td>
+            <td>System downtime — claims portal SLA breach</td>
+            <td>Availability</td>
+            <td><span class="risk-badge risk-medium">Medium</span></td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--warning)">12</td>
+            <td style="font-size:12px">Infra Team</td>
+            <td><span class="status-badge status-partial">In Progress</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-005</td>
+            <td>Insider threat — privileged account misuse</td>
+            <td>Access Control</td>
+            <td><span class="risk-badge risk-medium">Medium</span></td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--warning)">12</td>
+            <td style="font-size:12px">HR + IT Sec</td>
+            <td><span class="status-badge status-fail">Open</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-006</td>
+            <td>Compliance penalty — IRDAI non-compliance</td>
+            <td>Regulatory</td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td><span class="risk-badge risk-medium">Medium</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--warning)">12</td>
+            <td style="font-size:12px">Compliance</td>
+            <td><span class="status-badge status-partial">Monitoring</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RSK-007</td>
+            <td>Physical server room unauthorized access</td>
+            <td>Physical Sec</td>
+            <td><span class="risk-badge risk-low">Low</span></td>
+            <td><span class="risk-badge risk-high">High</span></td>
+            <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">8</td>
+            <td style="font-size:12px">Facilities</td>
+            <td><span class="status-badge status-pass">Mitigated</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== REGULATIONS ===== -->
+  <section class="page" id="page-regulations">
+    <div class="section-title">Regulatory Framework — Insurance IT Compliance</div>
+
+    <div class="findings-grid">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--accent)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--accent);margin-bottom:8px;">IRDAI CIRCULAR 2023</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">IRDAI Cybersecurity Guidelines</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Mandates annual VAPT, CISO appointment, incident response, data encryption and business continuity plans for all IRDAI-regulated insurers.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-partial">62% Compliant</span>
+          <span style="font-size:10px;background:var(--surface2);padding:3px 8px;border-radius:4px;color:var(--muted)">Renewal: Annual</span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--success)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--success);margin-bottom:8px;">ISO/IEC 27001:2022</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">Information Security Management</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">International standard for ISMS. Covers 93 controls across organizational, people, physical and technological domains. Key for claim data protection.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-partial">71% Compliant</span>
+          <span style="font-size:10px;background:var(--surface2);padding:3px 8px;border-radius:4px;color:var(--muted)">Certification Pending</span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--danger)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--danger);margin-bottom:8px;">INDIA ACT — 2023</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">Digital Personal Data Protection Act</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Governs processing of digital personal data. Requires explicit consent, data minimization, breach notification within 72 hrs. Applies to all policyholder data.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-fail">48% Compliant</span>
+          <span style="font-size:10px;background:rgba(255,69,96,0.15);padding:3px 8px;border-radius:4px;color:var(--danger)">Action Required</span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--accent4)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--accent4);margin-bottom:8px;">INDIA ACT — 2000/2008</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">Information Technology Act</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Sec 43A mandates reasonable security practices. Sec 72A criminalizes disclosure of information. Applies to all digital insurance records and claim data.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-pass">80% Compliant</span>
+          <span style="font-size:10px;background:var(--surface2);padding:3px 8px;border-radius:4px;color:var(--muted)">Good Standing</span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--accent3)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--accent3);margin-bottom:8px;">NIST CSF 2.0</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">NIST Cybersecurity Framework</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Govern, Identify, Protect, Detect, Respond, Recover. Adopted as best-practice framework. Bike insurance claim systems require Tier 2+ maturity.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-partial">58% Compliant</span>
+          <span style="font-size:10px;background:var(--surface2);padding:3px 8px;border-radius:4px;color:var(--muted)">Tier 1 Currently</span>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;border-top:3px solid var(--accent2)">
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--accent2);margin-bottom:8px;">RBI GUIDELINES</div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:10px;">RBI Payment & Data Localization</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">Premium collection and payment gateway data must be stored within India. Applicable for online bike insurance premium processing and renewal payments.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-pass">75% Compliant</span>
+          <span style="font-size:10px;background:var(--surface2);padding:3px 8px;border-radius:4px;color:var(--muted)">Data Localized ✓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ANALYTICS ===== -->
+  <section class="page" id="page-analytics">
+    <div class="section-title">Analytics — Trends & Insights</div>
+
+    <div class="charts-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Monthly Finding Trend — FY 2024-25</div>
+        <div class="chart-sub">New findings vs. closed findings per month</div>
+        <div class="chart-wrap lg">
+          <canvas id="findingTrendChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Findings by Severity</div>
+        <div class="chart-sub">Current status breakdown</div>
+        <div class="chart-wrap">
+          <canvas id="severityDonut"></canvas>
+        </div>
+      </div>
+      <div class="chart-card full">
+        <div class="chart-title">Compliance Score Progress — All Frameworks</div>
+        <div class="chart-sub">Quarterly improvement tracking</div>
+        <div class="chart-wrap">
+          <canvas id="complianceTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:24px;">
+      <div class="chart-title">Remediation Progress by Finding</div>
+      <div class="chart-sub" style="margin-bottom:16px;">Current fix status per critical/high finding</div>
+      <div class="progress-row"><div class="progress-label">FND-001: Encrypt Claims Database</div><div class="progress-track"><div class="progress-fill" style="width:20%;background:var(--danger)"></div></div><div class="progress-pct">20%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-002: Enable MFA on Portals</div><div class="progress-track"><div class="progress-fill" style="width:45%;background:var(--warning)"></div></div><div class="progress-pct">45%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-003: Patch Firewall Firmware</div><div class="progress-track"><div class="progress-fill" style="width:10%;background:var(--danger)"></div></div><div class="progress-pct">10%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-004: Privileged Access Review</div><div class="progress-track"><div class="progress-fill" style="width:60%;background:var(--accent)"></div></div><div class="progress-pct">60%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-005: DR Drill Completion</div><div class="progress-track"><div class="progress-fill" style="width:80%;background:var(--success)"></div></div><div class="progress-pct">80%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-006: Conduct Annual VAPT</div><div class="progress-track"><div class="progress-fill" style="width:30%;background:var(--warning)"></div></div><div class="progress-pct">30%</div></div>
+      <div class="progress-row"><div class="progress-label">FND-007: Third-Party DPA Signing</div><div class="progress-track"><div class="progress-fill" style="width:50%;background:var(--accent)"></div></div><div class="progress-pct">50%</div></div>
+    </div>
+  </section>
+
+  <!-- ===== REPORTS ===== -->
+  <section class="page" id="page-reports">
+    <div class="section-title">Audit Reports</div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi-card green"><div class="kpi-label">Reports Generated</div><div class="kpi-value">6</div><div class="kpi-sub">FY 2024-25</div></div>
+      <div class="kpi-card blue"><div class="kpi-label">Pending Review</div><div class="kpi-value">2</div><div class="kpi-sub">Awaiting management sign-off</div></div>
+      <div class="kpi-card yellow"><div class="kpi-label">IRDAI Submissions</div><div class="kpi-value">1</div><div class="kpi-sub">Due: Jun 30, 2025</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="chart-title">Generated Reports</div>
+        <button class="btn btn-primary" style="font-size:11px;padding:5px 12px;">+ Generate Report</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Report ID</th><th>Report Name</th><th>Type</th><th>Generated</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2025-001</td>
+            <td>Annual IT Audit Report — Bike Division FY25</td>
+            <td style="font-size:12px">Comprehensive</td>
+            <td style="font-size:12px;color:var(--muted)">Apr 3, 2025</td>
+            <td><span class="status-badge status-partial">Under Review</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2025-002</td>
+            <td>Network Security Audit Report</td>
+            <td style="font-size:12px">Technical</td>
+            <td style="font-size:12px;color:var(--muted)">Apr 2, 2025</td>
+            <td><span class="status-badge status-pass">Final</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2025-003</td>
+            <td>IRDAI Compliance Status Report Q4</td>
+            <td style="font-size:12px">Regulatory</td>
+            <td style="font-size:12px;color:var(--muted)">Mar 30, 2025</td>
+            <td><span class="status-badge status-partial">Draft</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2025-004</td>
+            <td>Risk Register Summary — Q4 FY25</td>
+            <td style="font-size:12px">Risk</td>
+            <td style="font-size:12px;color:var(--muted)">Mar 20, 2025</td>
+            <td><span class="status-badge status-pass">Final</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2025-005</td>
+            <td>Claims System Security Review</td>
+            <td style="font-size:12px">Application</td>
+            <td style="font-size:12px;color:var(--muted)">Mar 15, 2025</td>
+            <td><span class="status-badge status-pass">Final</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Mono',monospace;font-size:11px">RPT-2024-012</td>
+            <td>Interim Audit — Data Privacy Assessment</td>
+            <td style="font-size:12px">Privacy</td>
+            <td style="font-size:12px;color:var(--muted)">Dec 10, 2024</td>
+            <td><span class="status-badge status-pass">Archived</span></td>
+            <td><button class="btn btn-outline" style="font-size:10px;padding:3px 10px;" onclick="showToast('📥 Report download started...', 'info')">📥 Download</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- NEW FINDING MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">+ Log New Finding</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Finding ID</label>
+        <input type="text" value="FND-2025-013" readonly>
+      </div>
+      <div class="form-group">
+        <label>Severity</label>
+        <select>
+          <option>Critical</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Finding Title</label>
+      <input type="text" placeholder="e.g. Unpatched vulnerability in claims portal">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea rows="3" placeholder="Describe the finding in detail..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Department</label>
+        <select>
+          <option>IT Security</option>
+          <option>Network / Infra</option>
+          <option>Data Management</option>
+          <option>Access Control</option>
+          <option>Application</option>
+          <option>Physical Security</option>
+          <option>Compliance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Framework</label>
+        <select>
+          <option>IRDAI Cybersecurity</option>
+          <option>ISO 27001</option>
+          <option>DPDP Act 2023</option>
+          <option>IT Act 2000</option>
+          <option>NIST CSF</option>
+          <option>Internal Policy</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Recommendation</label>
+      <textarea rows="2" placeholder="Suggested remediation steps..."></textarea>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFinding()">Save Finding</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// NAVIGATION
+const pageMap = {
+  dashboard: 'IT Audit Dashboard',
+  audit: 'Start Audit — IT Checklist',
+  findings: 'Audit Findings',
+  compliance: 'Compliance Status',
+  risk: 'Risk Register',
+  regulations: 'Regulatory Frameworks',
+  analytics: 'Analytics & Trends',
+  reports: 'Audit Reports'
+};
+
+let currentPage = 'dashboard';
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('pageTitle').textContent = pageMap[page];
+  event.currentTarget.classList.add('active');
+  currentPage = page;
+  if (page === 'analytics') setTimeout(initAnalyticsCharts, 100);
+}
+
+// MODAL
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+function saveFinding() {
+  closeModal();
+  showToast('✅ Finding FND-2025-013 logged successfully!', 'success');
+}
+
+// CHECKLIST
+const checklist = [
+  { id: 1, title: 'Verify firewall rules and ACLs are up to date', cat: 'network', done: true },
+  { id: 2, title: 'Check network segmentation between claims and billing', cat: 'network', done: false },
+  { id: 3, title: 'Review IDS/IPS alerts for last 90 days', cat: 'network', done: true },
+  { id: 4, title: 'Audit open ports on all servers', cat: 'network', done: true },
+  { id: 5, title: 'Verify VPN access logs', cat: 'network', done: false },
+  { id: 6, title: 'Check firewall firmware version', cat: 'network', done: false },
+  { id: 7, title: 'Review policyholder data encryption at rest', cat: 'data', done: false },
+  { id: 8, title: 'Verify TLS/SSL on all web-facing applications', cat: 'data', done: true },
+  { id: 9, title: 'Check data classification labels on shared drives', cat: 'data', done: false },
+  { id: 10, title: 'Validate data retention policy compliance', cat: 'data', done: true },
+  { id: 11, title: 'Review third-party data sharing agreements (DPA)', cat: 'data', done: false },
+  { id: 12, title: 'Confirm backup encryption', cat: 'data', done: true },
+  { id: 13, title: 'Audit admin and privileged accounts', cat: 'access', done: false },
+  { id: 14, title: 'Verify MFA enforcement on all portals', cat: 'access', done: false },
+  { id: 15, title: 'Review inactive/dormant account status', cat: 'access', done: true },
+  { id: 16, title: 'Check role-based access control (RBAC)', cat: 'access', done: true },
+  { id: 17, title: 'Review password policy compliance', cat: 'access', done: false },
+  { id: 18, title: 'Audit remote access (VPN/RDP) permissions', cat: 'access', done: true },
+  { id: 19, title: 'Verify patch levels on PolicyAdmin application', cat: 'application', done: false },
+  { id: 20, title: 'Check Claims Management System (CMS) logs', cat: 'application', done: true },
+  { id: 21, title: 'Review API security for aggregator integrations', cat: 'application', done: false },
+  { id: 22, title: 'Test input validation in web forms', cat: 'application', done: true },
+  { id: 23, title: 'Verify application audit trail completeness', cat: 'application', done: true },
+  { id: 24, title: 'Check SSL certificates expiry', cat: 'application', done: true },
+  { id: 25, title: 'Inspect server room access badge logs', cat: 'physical', done: false },
+  { id: 26, title: 'Verify CCTV footage retention', cat: 'physical', done: true },
+  { id: 27, title: 'Check visitor register at IT facility', cat: 'physical', done: true },
+  { id: 28, title: 'Review server rack security', cat: 'physical', done: true },
+  { id: 29, title: 'Confirm UPS and power backup status', cat: 'physical', done: true },
+  { id: 30, title: 'Fire suppression system last inspection date', cat: 'physical', done: true },
+];
+
+let checklistState = checklist.map(c => ({ ...c }));
+let activeFilter = 'all';
+
+function filterChecklist(cat, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = cat;
+  renderChecklist();
+}
+
+function toggleCheck(id) {
+  const item = checklistState.find(c => c.id === id);
+  if (item) {
+    item.done = !item.done;
+    if(typeof showToast === 'function') {
+      if(item.done) showToast('✅ Check completed: ' + item.title.substring(0,35) + '...', 'success');
+      else showToast('↩ Check unchecked', 'warning');
+    }
+  }
+  renderChecklist();
+  updateAuditKPIs();
+}
+
+function updateAuditKPIs() {
+  const done = checklistState.filter(c => c.done).length;
+  const total = checklistState.length;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('pendingCount').textContent = total - done;
+  document.getElementById('progressPct').textContent = Math.round(done/total*100) + '%';
+}
+
+function renderChecklist() {
+  const container = document.getElementById('checklistContainer');
+  const filtered = activeFilter === 'all' ? checklistState : checklistState.filter(c => c.cat === activeFilter);
+  const catLabels = { network: 'Network', data: 'Data & Privacy', access: 'Access Control', application: 'Applications', physical: 'Physical' };
+  container.innerHTML = filtered.map(item => `
+    <div class="checklist-item ${item.done ? 'checked' : ''}" onclick="toggleCheck(${item.id})">
+      <div class="check-icon ${item.done ? 'done' : 'todo'}">${item.done ? '✓' : ''}</div>
+      <div style="${item.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${item.title}</div>
+      <div class="check-category">${catLabels[item.cat]}</div>
+    </div>
+  `).join('');
+}
+
+// CHARTS
+function initCharts() {
+  const defaults = {
+    font: { family: "'Inter', sans-serif" },
+    color: '#6b82a8'
+  };
+  Chart.defaults.color = '#6b82a8';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  const gridColor = 'rgba(26,45,82,0.6)';
+
+  // Risk Pie
+  new Chart(document.getElementById('riskPieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical', 'High', 'Medium', 'Low'],
+      datasets: [{
+        data: [3, 4, 3, 2],
+        backgroundColor: ['#ff4560', '#ff6b35', '#f7c948', '#00d4aa'],
+        borderWidth: 0,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // Score Trend
+  new Chart(document.getElementById('scoreTrendChart'), {
+    type: 'line',
+    data: {
+      labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+      datasets: [{
+        label: 'Compliance Score',
+        data: [48, 52, 55, 58, 64, 68],
+        borderColor: '#2f7fff',
+        backgroundColor: 'rgba(47,127,255,0.08)',
+        borderWidth: 2,
+        pointBackgroundColor: '#2f7fff',
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4
+      }, {
+        label: 'Risk Score',
+        data: [70, 68, 66, 65, 63, 62],
+        borderColor: '#f7c948',
+        backgroundColor: 'rgba(247,201,72,0.06)',
+        borderWidth: 2,
+        pointBackgroundColor: '#f7c948',
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+      scales: {
+        y: { grid: { color: gridColor }, min: 30, max: 100 },
+        x: { grid: { color: gridColor } }
+      }
+    }
+  });
+
+  // Dept Bar
+  new Chart(document.getElementById('deptBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Network Infra', 'Claims Systems', 'Data Management', 'Access Control', 'Physical Security', 'Application Layer', 'Third-Party API', 'Compliance Mgmt'],
+      datasets: [{
+        label: 'Critical',
+        data: [2, 1, 0, 0, 0, 0, 0, 0],
+        backgroundColor: '#ff4560'
+      }, {
+        label: 'High',
+        data: [1, 1, 1, 2, 0, 1, 1, 0],
+        backgroundColor: '#ff6b35'
+      }, {
+        label: 'Medium',
+        data: [0, 1, 1, 1, 0, 1, 0, 1],
+        backgroundColor: '#f7c948'
+      }, {
+        label: 'Low',
+        data: [0, 0, 0, 1, 1, 0, 0, 1],
+        backgroundColor: '#00d4aa'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, grid: { color: gridColor } },
+        y: { stacked: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+function initAnalyticsCharts() {
+  const gridColor = 'rgba(26,45,82,0.6)';
+
+  if (window._analyticsInit) return;
+  window._analyticsInit = true;
+
+  // Finding Trend
+  new Chart(document.getElementById('findingTrendChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+      datasets: [{
+        label: 'New Findings',
+        data: [4, 6, 3, 5, 7, 4, 3],
+        backgroundColor: 'rgba(255,107,53,0.7)',
+        borderRadius: 4
+      }, {
+        label: 'Closed Findings',
+        data: [2, 3, 4, 3, 4, 5, 2],
+        backgroundColor: 'rgba(0,212,170,0.7)',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { x: { grid: { color: gridColor } }, y: { grid: { color: gridColor } } }
+    }
+  });
+
+  // Severity Donut
+  new Chart(document.getElementById('severityDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical (3)', 'High (4)', 'Medium (3)', 'Low (2)'],
+      datasets: [{
+        data: [3, 4, 3, 2],
+        backgroundColor: ['#ff4560', '#ff6b35', '#f7c948', '#00d4aa'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+      cutout: '60%'
+    }
+  });
+
+  // Compliance Trend
+  new Chart(document.getElementById('complianceTrendChart'), {
+    type: 'line',
+    data: {
+      labels: ['Q1 FY24', 'Q2 FY24', 'Q3 FY24', 'Q4 FY24', 'Q1 FY25', 'Q2 FY25', 'Q3 FY25', 'Q4 FY25'],
+      datasets: [
+        { label: 'IRDAI', data: [40, 44, 50, 55, 58, 59, 61, 62], borderColor: '#2f7fff', tension: 0.4, pointRadius: 3 },
+        { label: 'ISO 27001', data: [52, 55, 60, 63, 65, 67, 70, 71], borderColor: '#00d4aa', tension: 0.4, pointRadius: 3 },
+        { label: 'DPDP Act', data: [20, 25, 30, 35, 38, 42, 46, 48], borderColor: '#ff4560', tension: 0.4, pointRadius: 3 },
+        { label: 'IT Act', data: [65, 68, 70, 73, 75, 77, 79, 80], borderColor: '#f7c948', tension: 0.4, pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { grid: { color: gridColor }, min: 0, max: 100, ticks: { callback: v => v + '%' } },
+        x: { grid: { color: gridColor } }
+      }
+    }
+  });
+
+  // Risk charts
+  if (document.getElementById('riskCategoryChart')) {
+    new Chart(document.getElementById('riskCategoryChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Data Security', 'Cyber Threat', 'Access Control', 'Availability', 'Third-Party', 'Regulatory', 'Physical'],
+        datasets: [{
+          data: [5, 4, 4, 3, 3, 2, 1],
+          backgroundColor: ['#ff4560','#ff6b35','#f7c948','#f7c948','#2f7fff','#00d4aa','#00d4aa'],
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { color: gridColor } }, y: { grid: { color: gridColor }, ticks: { stepSize: 1 } } }
+      }
+    });
+
+    new Chart(document.getElementById('riskHeatmap'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'Critical Risk',
+          data: [{x:4,y:5},{x:3,y:5}],
+          backgroundColor: 'rgba(255,69,96,0.8)', pointRadius: 20
+        }, {
+          label: 'High Risk',
+          data: [{x:4,y:4},{x:3,y:4},{x:4,y:3}],
+          backgroundColor: 'rgba(255,107,53,0.7)', pointRadius: 16
+        }, {
+          label: 'Medium Risk',
+          data: [{x:3,y:3},{x:2,y:4}],
+          backgroundColor: 'rgba(247,201,72,0.7)', pointRadius: 14
+        }, {
+          label: 'Low Risk',
+          data: [{x:2,y:3},{x:1,y:4}],
+          backgroundColor: 'rgba(0,212,170,0.7)', pointRadius: 12
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          x: { grid: { color: gridColor }, min:0, max:5, title: { display:true, text:'Likelihood →', color:'#6b82a8' } },
+          y: { grid: { color: gridColor }, min:0, max:5, title: { display:true, text:'Impact →', color:'#6b82a8' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('complianceRadar'), {
+      type: 'radar',
+      data: {
+        labels: ['IRDAI', 'ISO 27001', 'DPDP Act', 'IT Act', 'NIST CSF', 'RBI'],
+        datasets: [{
+          label: 'Compliance %',
+          data: [62, 71, 48, 80, 58, 75],
+          backgroundColor: 'rgba(47,127,255,0.15)',
+          borderColor: '#2f7fff',
+          pointBackgroundColor: '#2f7fff'
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { r: { min: 0, max: 100, grid: { color: gridColor }, ticks: { backdropColor: 'transparent' } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+}
+
+
+function filterFindingsBySev(sev) {
+  const cards = document.querySelectorAll('.finding-card');
+  cards.forEach(c => {
+    if(sev === 'all' || c.classList.contains(sev)) {
+      c.style.display = '';
+    } else {
+      c.style.display = 'none';
+    }
+  });
+  showToast('Filtered: ' + (sev === 'all' ? 'All findings' : sev.charAt(0).toUpperCase() + sev.slice(1) + ' findings'), 'info');
+}
+
+// INIT
+window.onload = () => {
+  renderChecklist();
+  initCharts();
+  setTimeout(() => initAnalyticsCharts(), 200);
+};
+
+// Close modal on outside click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+<!-- ONBOARDING MODAL -->
+<div id="onboardModal" style="
+  position:fixed;inset:0;background:rgba(6,11,24,0.96);z-index:500;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);
+">
+<div style="
+  background:#0c1628;border:1px solid #243d6a;border-radius:20px;
+  padding:40px;max-width:520px;width:90%;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+">
+<style>
+@keyframes popIn{from{opacity:0;transform:scale(0.88) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+</style>
+<div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+  <div style="width:50px;height:50px;background:linear-gradient(135deg,#3b82f6,#06d6a0);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px rgba(59,130,246,0.4);">🛡</div>
+  <div>
+    <div style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#3b82f6,#06d6a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">InsureAudit 360</div>
+    <div style="font-size:10px;color:#4a6490;font-family:'JetBrains Mono',monospace;">UNITED INDIA INSURANCE · BIKE DIVISION · FY 2025-26</div>
+  </div>
+</div>
+<div style="font-size:19px;font-weight:700;margin-bottom:8px;color:#e2ecff;">How to Use This Dashboard 👋</div>
+<div style="font-size:13px;color:#94afd4;line-height:1.7;margin-bottom:22px;">Navigate through 8 sections to complete your IT audit. Here's a quick guide:</div>
+<div style="display:flex;flex-direction:column;gap:9px;margin-bottom:26px;">
+  <div style="display:flex;gap:12px;padding:11px 14px;background:#101f38;border-radius:10px;border:1px solid #1c3058;">
+    <div style="width:26px;height:26px;background:linear-gradient(135deg,#3b82f6,#a78bfa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">1</div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">⊞ Dashboard — Your Command Center</div><div style="font-size:11px;color:#4a6490;">View KPIs, risk score, compliance %, charts & recent activity at a glance.</div></div>
+  </div>
+  <div style="display:flex;gap:12px;padding:11px 14px;background:#101f38;border-radius:10px;border:1px solid #1c3058;">
+    <div style="width:26px;height:26px;background:linear-gradient(135deg,#3b82f6,#a78bfa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">2</div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">🔍 Start Audit — Interactive 42-Item Checklist</div><div style="font-size:11px;color:#4a6490;">Click each item to mark complete. Filter by category. Progress updates live.</div></div>
+  </div>
+  <div style="display:flex;gap:12px;padding:11px 14px;background:#101f38;border-radius:10px;border:1px solid #1c3058;">
+    <div style="width:26px;height:26px;background:linear-gradient(135deg,#3b82f6,#a78bfa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">3</div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">⚠ Findings — 12 Open Issues</div><div style="font-size:11px;color:#4a6490;">Filter by severity (Critical/High/Medium/Low). Click "+ New Finding" to log issues.</div></div>
+  </div>
+  <div style="display:flex;gap:12px;padding:11px 14px;background:#101f38;border-radius:10px;border:1px solid #1c3058;">
+    <div style="width:26px;height:26px;background:linear-gradient(135deg,#3b82f6,#a78bfa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">4</div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">✓ Compliance · ◎ Risk · ⚖ Regulations · 📋 Reports</div><div style="font-size:11px;color:#4a6490;">Track IRDAI/ISO 27001/DPDP Act. Manage risk register. Download audit reports.</div></div>
+  </div>
+</div>
+<button onclick="document.getElementById('onboardModal').style.display='none'" style="
+  width:100%;padding:14px;background:linear-gradient(135deg,#3b82f6,#1d6cf5);
+  color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:'Outfit',sans-serif;
+  box-shadow:0 4px 20px rgba(59,130,246,0.35);transition:all 0.2s;
+" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+  🚀 Enter InsureAudit 360 Dashboard
+</button>
+</div>
+</div>
+
+<script>
+// Toast notification system
+function showToast(msg, type) {
+  const old = document.querySelector('.ia360-toast');
+  if(old) old.remove();
+  const colors = {success:'#06d6a0',info:'#3b82f6',warning:'#fbbf24',danger:'#ef4444'};
+  const icons = {success:'✓',info:'ℹ',warning:'⚠',danger:'✗'};
+  const t = document.createElement('div');
+  t.className = 'ia360-toast';
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;background:#0c1628;border:1px solid #243d6a;border-radius:10px;padding:12px 18px;font-size:13px;z-index:600;box-shadow:0 8px 32px rgba(0,0,0,0.5);animation:slideInRight 0.3s ease;display:flex;align-items:center;gap:10px;max-width:340px;font-family:'Outfit',sans-serif;color:#e2ecff;`;
+  t.innerHTML = `<span style="color:${colors[type||'info']};font-size:16px;">${icons[type||'info']}</span> ${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all 0.3s';setTimeout(()=>t.remove(),300);},3200);
+}
+</script>
+<style>
+@keyframes slideInRight{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+</style>
+
+</body>
+</html>
